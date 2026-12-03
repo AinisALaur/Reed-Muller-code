@@ -150,22 +150,60 @@ def getH(i, m):
 
     return kronecherProduct(kronecherProduct(I1, H), I2)
 
-# def fastHadamardDecode(c):
-#     n = len(c)
-#     H = getHMatrix(n)
-#     w = [int(x) if x == 1 else -1 for x in c]
-#     print(w)
-    
+# Ka atlieka: saudaugina dvi matricas
+# Parametrai: m1 - dvimatis masyvas, m2 - dvimatis masyvas
+# Grazinamas rezultatas: dvimatis masyvas, kurio reiksme yra m1 ir m2 matricu sandauga
+def matrixMultiplication(m1, m2):
+    m = []
+    for i in range(len(m1)):
+        temp = []
+        for x in range(len(m2[i])):
+            sum = 0
+            for j in range(len(m2)):
+                sum += m1[i][j] * m2[j][x]
+            temp.append(sum)
+        m.append(temp)
+    return m
 
-#     return H
+# Ka atlieka: dekoduoja bitu srauta
+# Parametrai: c - bitu srauto masyvas, o m - originalaus bitu srauto ilgis
+# Grazinamas rezultatas: dekoduotas bitu srautas string formatu
+def fastHadamardDecode(c, m):
+    w = [[-1 if x == 0 else x for x in c]]
+    for i in range(m - 1):
+        H = getH(i + 1, m - 1)
+        w = matrixMultiplication(w, H)
 
-# m = input("Enter a bit sequence: ")
-# p = [0.5] * pow(2, len(m) - 1)
-# c = encodeBitStream(m)
-# c_corrupted = corruptStream(c.copy(), p)
+    maxIndex = 0
+    maxValue = abs(w[0][maxIndex])
 
-# print("Given bit stream: ", m)
-# print("Encoded bit stream: ", c)
-# print("Percentages: ", p)
-# print("Corrupted encoded bit stream: ", c_corrupted)
-# print(fastHadamardDecode(c_corrupted))
+    for i in range(1, len(w[0])):
+        if(abs(w[0][i]) > maxValue):
+            maxValue = abs(w[0][i])
+            maxIndex = i
+
+    res = list(f'{maxIndex:0{m - 1}b}')[::-1]
+    return ('1' if w[0][maxIndex] > 0 else '0') + ''.join(res)
+
+
+def getErrors(c1, c2):
+    errors = 0
+    for i in range(len(c1)):
+        if(c1[i] != c2[i]):
+            errors += 1
+    return errors
+
+# Can correct up to 2^(m−3) − 1 errors
+
+m = input("Enter a bit sequence: ")
+p = [0.2] * pow(2, len(m) - 1)
+c = encodeBitStream(m)
+c_corrupted = corruptStream(c.copy(), p)
+
+print("Given bit stream: ", m)
+print("Encoded bit stream: " + ''.join([str(x) for x in c]))
+print("Percentages: ", p)
+print("Corrupted encoded bit stream: " + ''.join([str(x) for x in c_corrupted]))
+print("Total errors: ", getErrors(c, c_corrupted))
+print(f'The decoding can fix up to {pow(2, (len(m) - 3)) - 1} errors')
+print("Decoded corrupted bit stream: ", fastHadamardDecode(c_corrupted, len(m)))
