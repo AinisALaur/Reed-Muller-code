@@ -89,6 +89,17 @@ def encodeBitStream(m):
 
     return c
 
+# Ka atlieka: kiekviena raide pavercia dvejetainiu kodu ir uzkoduoja naudojant encodeBitStream funkcija
+# Parametrai: text - vartotojo ivestas tekstas
+# Grazinamas rezultatas: uzkoduotos bitu sekos masyvas 
+def encodeText(text):
+    c = []
+    blockSize = 8
+    for i in range(len(text) // blockSize):
+        block = ''.join(text[blockSize * i: blockSize * (i + 1)])
+        [c.append(x) for x in encodeBitStream(block)]
+    return c
+
 # Ka atlieka: duota bitu seka sugadina naudojant tikimybiu masyva ir python random funkcija
 # Parametrai: c - bitu masyvas, p - tikimybiu masyvas
 # Grazinamas rezultatas: sugadintos bitu sekos masyvas
@@ -185,7 +196,29 @@ def fastHadamardDecode(c, m):
     res = list(f'{maxIndex:0{m - 1}b}')[::-1]
     return ('1' if w[0][maxIndex] > 0 else '0') + ''.join(res)
 
+# Ka atlieka: suskaido teksto bitu srauta po 2^7 bitus ir dekoduoja su fastHadamardDecode funkcija
+# Parametrai: corruptedTextBitStream - sugadintas teksto bitu srauto masyvas
+# Grazinamas rezultatas: dekoduotas bitu srautas string formatu
+def fastHadamardDecodeText(corruptedTextBitStream):
+    m = 8
+    blockSize = pow(2, m - 1)
+    decodedBitStream = []
+    for i in range(int(len(corruptedTextBitStream) / blockSize)):
+        block = corruptedTextBitStream[blockSize * i: blockSize * (i + 1)]
+        [decodedBitStream.append(x) for x in fastHadamardDecode(block, m)]
+    return decodedBitStream
 
+def bitStreamToText(bitStream):
+    blockSize = 8
+    decodedText = ""
+    for i in range(int(len(bitStream) / blockSize)):
+        block = ''.join(bitStream[blockSize * i: blockSize * (i + 1)])
+        decodedText += chr(int(block, 2))
+    return decodedText
+
+# Ka atlieka: palygina originalia sifruota srauta su sugadintu
+# Parametrai: c1 - originalus bitu srautas, c2 - sugadintas bitu sratuas
+# Grazinamas rezultatas: nesutampamciu bitu skaicius
 def getErrors(c1, c2):
     errors = 0
     for i in range(len(c1)):
@@ -193,17 +226,76 @@ def getErrors(c1, c2):
             errors += 1
     return errors
 
-# Can correct up to 2^(m−3) − 1 errors
+# Ka atlieka: patikrina, ar vartotojo ivestis korektiska
+# Parametrai: m - vartotojo ivestis
+# Grazinamas rezultatas: true arba false reiksme
+def isCorrectBitStream(m):
+    for i in m:
+        if(i != '0' and i != '1'):
+            return False
+    return True
 
-m = input("Enter a bit sequence: ")
-p = [0.2] * pow(2, len(m) - 1)
-c = encodeBitStream(m)
+# Ka atlieka: gauna vartotojo ivesti bitu vektoriumi
+# Parametrai: nera
+# Grazinamas rezultatas: korektiska vartotojo ivestis
+def getUserInput():
+    while(True):
+        m = input("Enter a bit sequence: ")
+        if(isCorrectBitStream(m)):
+            break
+        else:
+            print("Incorrect format, the input should consist of {0, 1} bits!")
+    return m
+
+def isCorrectText(text):
+    for letter in text:
+        if not((letter >= 'A' and letter <= 'Z') or (letter >= 'a' and letter <= 'z')):
+            return False
+        
+    return True            
+
+# Ka atlieka: gauna vartotojo ivesti tekstu, pavercia i bitu seka ir ja suskaido po 8 bitus
+# Parametrai: nera
+# Grazinamas rezultatas: bitu masyvas
+def getUserInputText():
+    while(True):
+        text = input("Enter text (use letter only from the english alphabet [A-Z a-z]): ")
+        if(isCorrectText(text)):
+            break
+        else:
+            print("Invalid format!")
+    return text
+
+def textToBitStream(text):
+    bitStream = []
+    for letter in text:
+        [bitStream.append(x) for x in format(ord(letter), '08b')]
+    return bitStream
+
+print("Select a mode: ")
+print("1. Bit stream mode ")
+print("2. Text mode ")
+userChoice = int(input("Select your choice: "))
+
+if(userChoice == 1):
+    m = getUserInput()
+    p = [0.2] * pow(2, len(m) - 1)
+    c = encodeBitStream(m)
+
+else:
+    m = textToBitStream(getUserInputText())
+    p = [0.2] * pow(2, 7) * len(m)
+    c = encodeText(m)
+
 c_corrupted = corruptStream(c.copy(), p)
-
-print("Given bit stream: ", m)
-print("Encoded bit stream: " + ''.join([str(x) for x in c]))
-print("Percentages: ", p)
-print("Corrupted encoded bit stream: " + ''.join([str(x) for x in c_corrupted]))
+m1 = fastHadamardDecodeText(c_corrupted)
+print(bitStreamToText(m1))
 print("Total errors: ", getErrors(c, c_corrupted))
-print(f'The decoding can fix up to {pow(2, (len(m) - 3)) - 1} errors')
-print("Decoded corrupted bit stream: ", fastHadamardDecode(c_corrupted, len(m)))
+
+# print("Given bit stream: ", m)
+# print("Encoded bit stream: " + ''.join([str(x) for x in c]))
+# print("Percentages: ", p)
+# print("Corrupted encoded bit stream: " + ''.join([str(x) for x in c_corrupted]))
+# print("Total errors: ", getErrors(c, c_corrupted))
+# print(f'The decoding can fix up to {pow(2, (len(m) - 3)) - 1} errors')
+# print("Decoded corrupted bit stream: ", fastHadamardDecode(c_corrupted, len(m)))
