@@ -1,4 +1,6 @@
 import random
+from PIL import Image
+import matplotlib.pyplot as plt
 
 # Ka atlieka: sukuria dvimati n x m masyva sudaryta is vienetu
 # Parametrai: n - eiluciu skaicius, m - stulpeliu skaicius
@@ -249,7 +251,7 @@ def getUserInput():
 
 def isCorrectText(text):
     for letter in text:
-        if not((letter >= 'A' and letter <= 'Z') or (letter >= 'a' and letter <= 'z')):
+        if not((letter >= 'A' and letter <= 'Z') or (letter >= 'a' and letter <= 'z') or (letter == ' ')):
             return False
         
     return True            
@@ -266,31 +268,60 @@ def getUserInputText():
             print("Invalid format!")
     return text
 
+# Ka atlieka: kiekviena teksto raide pavercia dvejetainiu kodu (po 8 bitus)
+# Parametrai: text - originalus tekstas
+# Grazinamas rezultatas: bitu masyvas
 def textToBitStream(text):
     bitStream = []
     for letter in text:
         [bitStream.append(x) for x in format(ord(letter), '08b')]
     return bitStream
 
-print("Select a mode: ")
-print("1. Bit stream mode ")
-print("2. Text mode ")
-userChoice = int(input("Select your choice: "))
+# Ka atlieka: kiekvienam bitui priskiria tikimybe
+# Parametrai: bitStream - bitu masyvas
+# Grazinamas rezultatas: tikimybiu masyvas
+def getPrecentages(bitStream):
+    return [0.2] * len(bitStream)
 
-if(userChoice == 1):
-    m = getUserInput()
-    p = [0.2] * pow(2, len(m) - 1)
-    c = encodeBitStream(m)
+# Ka atlieka: sugeneruoja bitu srauto paveiksliuka
+# Parametrai: bits - bitu masyvas, filename - failo pavadinimas i kuri issaugoti paveiksliuka,
+# thickness - liniju storis paveiksliukyje (pagal nutylejima lygus 8)
+# Grazinamas rezultatas: issaugo paveiksliuka einamojoje direktoryjoje
+def bits_to_bmp(bits, filename, thickness = 8):
+    width = len(bits) * thickness
+    height = 240
+    img = Image.new("RGB", (width, height))
 
-else:
-    m = textToBitStream(getUserInputText())
-    p = [0.2] * pow(2, 7) * len(m)
-    c = encodeText(m)
+    white = (255, 255, 255)
+    black = (0, 0 , 0)
 
-c_corrupted = corruptStream(c.copy(), p)
-m1 = fastHadamardDecodeText(c_corrupted)
-print(bitStreamToText(m1))
-print("Total errors: ", getErrors(c, c_corrupted))
+    for i, bit in enumerate(bits):
+        color = white if bit == '0' else black
+        for s in range(thickness):
+            for y in range(height):
+                img.putpixel((i * thickness + s, y), color)
+
+    img.save(f'{filename}.bmp', format="BMP")
+
+# print("Select a mode: ")
+# print("1. Bit stream mode ")
+# print("2. Text mode ")
+# userChoice = int(input("Select your choice: "))
+
+# if(userChoice == 1):
+#     m = getUserInput()
+#     c = encodeBitStream(m)
+#     p = getPrecentages(c)
+
+# else:
+#     m = textToBitStream(getUserInputText())
+#     c = encodeText(m)
+#     p = getPrecentages(c)
+
+# c_corrupted = corruptStream(c.copy(), p)
+# m1 = fastHadamardDecodeText(c_corrupted)
+# print(bitStreamToText(m1))
+# print("Total errors: ", getErrors(c, c_corrupted))
 
 # print("Given bit stream: ", m)
 # print("Encoded bit stream: " + ''.join([str(x) for x in c]))
@@ -299,3 +330,31 @@ print("Total errors: ", getErrors(c, c_corrupted))
 # print("Total errors: ", getErrors(c, c_corrupted))
 # print(f'The decoding can fix up to {pow(2, (len(m) - 3)) - 1} errors')
 # print("Decoded corrupted bit stream: ", fastHadamardDecode(c_corrupted, len(m)))
+
+m = textToBitStream(getUserInputText())
+bits_to_bmp(''.join(m), "Originalus")
+p1 = getPrecentages(m)
+c = encodeText(m)
+p2 = getPrecentages(c)
+c_corrupted1 = corruptStream(m, p1)
+c_corrupted2 = corruptStream(c, p2)
+m1 = fastHadamardDecodeText(c_corrupted2)
+bits_to_bmp(''.join([str(x) for x in c_corrupted1]), filename="BeKodavimoDekodavimo")
+bits_to_bmp(''.join(m1), "KoduotasDekoduotas")
+
+images = [
+    ("Originalus", "Originalus.bmp"),
+    ("Be kodavimo ir dekodavimo", "BeKodavimoDekodavimo.bmp"),
+    ("Koduotas ir dekoduotas", "KoduotasDekoduotas.bmp")
+]
+
+for title, filename in images:
+    img = Image.open(filename)
+
+    fig = plt.figure(num=title)
+    fig.set_figheight(3)
+    plt.imshow(img)
+    plt.title(title)
+    plt.axis("off")
+
+plt.show()
