@@ -2,6 +2,18 @@ import random
 from PIL import Image
 import matplotlib.pyplot as plt
 
+# Ka atlieka: pakeicia masyvo elementu duomenu tipa i int
+# Parametrai: arr - masyvas
+# Grazinamas rezultatas: naujas masyvas su int elementais
+def toIntArray(arr):
+    return [int(x) for x in arr]
+
+# Ka atlieka:pakeicia masyvo elementu duomenu tipa i string
+# Parametrai: arr - masyvas
+# Grazinamas rezultatas: naujas masyvas su string elementais
+def toStrArray(arr):
+    return [str(x) for x in arr]
+
 # Ka atlieka: sukuria dvimati n x m masyva sudaryta is vienetu
 # Parametrai: n - eiluciu skaicius, m - stulpeliu skaicius
 # Grazinamas rezultatas: dvimatis n x m masyvas sudarytas is vienetu
@@ -62,7 +74,7 @@ def generateMatrix(m):
 
     for i in range(n):
         col = list(f'{i:0{m}b}')[::-1]
-        bits = [int(x) for x in col]
+        bits = toIntArray(col)
         fillCol(G, i, bits, 1)
 
     return G
@@ -229,9 +241,9 @@ def getErrors(c1, c2):
             errors += 1
     return errors
 
-# Ka atlieka:
-# Parametrai:
-# Grazinamas rezultatas:
+# Ka atlieka: atspausdina "sugadinta" bitu seka ir bitus, kurie nesutampa su uzkoduota seka, pazymi raudonai
+# Parametrai: c1 - uzkoduotas bitu srautas, c2 - "sugadintas" uzkoduotas bitu srautas
+# Grazinamas rezultatas: -
 def highlightErrors(c1, c2):
     RED = "\033[31m"
     RESET = "\033[0m"
@@ -376,23 +388,17 @@ def getChangeBitStreamChoice():
         else:
             print("Incorrect choice!")
 
-# Ka atlieka:
-# Parametrai:
-# Grazinamas rezultatas:
+# Ka atlieka: leidzia vartotojui ivesti nauja "sugadinta" bitu seka
+# Parametrai: bitStream - darbartine bitu seka
+# Grazinamas rezultatas: nauja bitu seka
 def updateBitStream(bitStream):
-    print("Current bit stream: ", ''.join([str(x) for x in bitStream]))
+    print("Current bit stream: ", ''.join(toStrArray(bitStream)))
     while(True):
         newStream = input("New bit stream:      ")
         if(len(newStream) == len(bitStream) and isCorrectBitStream(newStream)):
-            return [int(x) for x in newStream]
+            return toIntArray(newStream)
         else:
             print("The lengths don't match!")
-
-def toIntArray(arr):
-    return [int(x) for x in arr]
-
-def toStrArray(arr):
-    return [str(x) for x in arr]
 
 IMAGE_ONE = "Originalus"
 IMAGE_TWO = "BeKodavimoDekodavimo"
@@ -404,6 +410,7 @@ images = [
     ("Koduotas ir dekoduotas",f'{IMAGE_THREE}.bmp')
 ]
 
+#Pagrindinis
 userChoice = getUserChoice()
 
 if(userChoice == '1'):
@@ -412,23 +419,26 @@ if(userChoice == '1'):
 else:
     m = textToBitStream(getUserInputText())
     c = encodeText(m)
-    print("Orginal bit stream: ", ''.join(m))
 
 p = getPercentageChoice()
 c_corrupted = corruptStream(c, p)
 m_corrupted = corruptStream(toIntArray(m), p)
 errors = getErrors(c, c_corrupted)
 
-print("Corrupted original bit stream: ", end="")
+print(f"{"Orginal bit stream: ":30}", ''.join(m))
+print(f"{"Corrupted original bit stream: ":30}", end="")
 highlightErrors(toIntArray(m), m_corrupted)
-print("Encoded bit stream: ", ''.join(toStrArray(c)))
-print("Corrupted encoded bit stream: ", end="")
+print(f"{"Encoded bit stream: ":30}", ''.join(toStrArray(c)))
+print(f"{"Corrupted encoded bit stream: ":31}", end="")
 highlightErrors(c, c_corrupted)
+print("Total errors: ", errors)
 
 if(userChoice == '1'):
     changeCorrupted = getChangeBitStreamChoice()
     if(changeCorrupted):
         c_corrupted = updateBitStream(c_corrupted)
+        print(f"{"Updated corrupted encoded bit stream: ":31}", end="")
+        highlightErrors(c, c_corrupted)
 
 if(userChoice == '1'):
     m1 = decodeBitStream(c_corrupted, len(m))
@@ -436,6 +446,9 @@ else:
     m1 = decodeText(c_corrupted)
 
 print("Decoded bit stream", m1)
+
+if(userChoice == '2'):
+    print("Decoded text: ", bitStreamToText(m1))
 
 #Paveiksliuku failu ijungimas
 bits_to_bmp(m, IMAGE_ONE)
