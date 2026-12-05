@@ -106,11 +106,12 @@ def encodeText(text):
 # Parametrai: c - bitu masyvas, p - tikimybiu masyvas
 # Grazinamas rezultatas: sugadintos bitu sekos masyvas
 def corruptStream(c, p):
+    c_copy = c.copy()
     for i in range(len(c)):
         x = round(random.random(), 4)
-        if(x <= p[i]):
-            c[i] = 0 if c[i] == 1 else 1
-    return c
+        if(x <= p):
+            c_copy[i] = 0 if c_copy[i] == 1 else 1
+    return c_copy
 
 # Ka atlieka: gauna dvieju matricu Kronekerio sandauga
 # Parametrai: m1 - dvimatis skaiciu masyvas, m2 - dvimatis skaiciu masyvas
@@ -181,7 +182,7 @@ def matrixMultiplication(m1, m2):
 # Ka atlieka: dekoduoja bitu srauta
 # Parametrai: c - bitu srauto masyvas, o m - originalaus bitu srauto ilgis
 # Grazinamas rezultatas: dekoduotas bitu srautas string formatu
-def fastHadamardDecode(c, m):
+def decodeBitStream(c, m):
     w = [[-1 if x == 0 else x for x in c]]
     for i in range(m - 1):
         H = getH(i + 1, m - 1)
@@ -198,17 +199,17 @@ def fastHadamardDecode(c, m):
     res = list(f'{maxIndex:0{m - 1}b}')[::-1]
     return ('1' if w[0][maxIndex] > 0 else '0') + ''.join(res)
 
-# Ka atlieka: suskaido teksto bitu srauta po 2^7 bitus ir dekoduoja su fastHadamardDecode funkcija
+# Ka atlieka: suskaido teksto bitu srauta po 2^7 bitus ir dekoduoja su decodeBitStream funkcija
 # Parametrai: corruptedTextBitStream - sugadintas teksto bitu srauto masyvas
 # Grazinamas rezultatas: dekoduotas bitu srautas string formatu
-def fastHadamardDecodeText(corruptedTextBitStream):
+def decodeText(corruptedTextBitStream):
     m = 8
     blockSize = pow(2, m - 1)
     decodedBitStream = []
     for i in range(int(len(corruptedTextBitStream) / blockSize)):
         block = corruptedTextBitStream[blockSize * i: blockSize * (i + 1)]
-        [decodedBitStream.append(x) for x in fastHadamardDecode(block, m)]
-    return decodedBitStream
+        [decodedBitStream.append(x) for x in decodeBitStream(block, m)]
+    return ''.join(decodedBitStream)
 
 def bitStreamToText(bitStream):
     blockSize = 8
@@ -227,6 +228,19 @@ def getErrors(c1, c2):
         if(c1[i] != c2[i]):
             errors += 1
     return errors
+
+# Ka atlieka:
+# Parametrai:
+# Grazinamas rezultatas:
+def highlightErrors(c1, c2):
+    RED = "\033[31m"
+    RESET = "\033[0m"
+    for i in range(len(c2)):
+        if(c2[i] != c1[i]):
+            print(f'{RED}{c2[i]}{RESET}', end="")
+        else:
+            print(c2[i], end="")
+    print()
 
 # Ka atlieka: patikrina, ar vartotojo ivestis korektiska
 # Parametrai: m - vartotojo ivestis
@@ -278,10 +292,10 @@ def textToBitStream(text):
     return bitStream
 
 # Ka atlieka: kiekvienam bitui priskiria tikimybe
-# Parametrai: bitStream - bitu masyvas
+# Parametrai: bitStream - bitu masyvas, percentPerBit - bito tikimybe
 # Grazinamas rezultatas: tikimybiu masyvas
-def getPrecentages(bitStream):
-    return [0.2] * len(bitStream)
+def getPercentages(bitStream, percentPerBit):
+    return [percentPerBit] * len(bitStream)
 
 # Ka atlieka: sugeneruoja bitu srauto paveiksliuka
 # Parametrai: bits - bitu masyvas, filename - failo pavadinimas i kuri issaugoti paveiksliuka,
@@ -303,58 +317,128 @@ def bits_to_bmp(bits, filename, thickness = 8):
 
     img.save(f'{filename}.bmp', format="BMP")
 
-# print("Select a mode: ")
-# print("1. Bit stream mode ")
-# print("2. Text mode ")
-# userChoice = int(input("Select your choice: "))
+# Ka atlieka: parodo tris paveiksliukus - originalaus bitu vektoriaus; per kanala persiusto;
+# uzkoduoto, per kanala persiusto, dekoduoto 
+# Parametrai: images - nuotraukos antraste ir ji atitinkantis bmp failas
+# Grazinamas rezultatas: -
+def showImages(images):
+    for title, filename in images:
+        img = Image.open(filename)
 
-# if(userChoice == 1):
-#     m = getUserInput()
-#     c = encodeBitStream(m)
-#     p = getPrecentages(c)
+        fig = plt.figure(num=title)
+        fig.set_figheight(3)
+        plt.imshow(img)
+        plt.title(title)
+        plt.axis("off")
+    plt.show()
 
-# else:
-#     m = textToBitStream(getUserInputText())
-#     c = encodeText(m)
-#     p = getPrecentages(c)
+# Ka atlieka: leidzia vartotojui pasirinkti viena is dvieju programos krypciu, tikrina korektiskuma
+# Parametrai: -
+# Grazinamas rezultatas: naudototojo pasirinkimas
+def getUserChoice():
+    print("Select an option:")
+    print("1. Enter a bit stream")
+    print("2. Enter text")
 
-# c_corrupted = corruptStream(c.copy(), p)
-# m1 = fastHadamardDecodeText(c_corrupted)
-# print(bitStreamToText(m1))
-# print("Total errors: ", getErrors(c, c_corrupted))
+    while(True):
+        userChoice = input("Input your option: ")
+        if(userChoice == '1' or userChoice == '2'):
+            break
+        else:
+            print("That option doesnt exist, try again!")
 
-# print("Given bit stream: ", m)
-# print("Encoded bit stream: " + ''.join([str(x) for x in c]))
-# print("Percentages: ", p)
-# print("Corrupted encoded bit stream: " + ''.join([str(x) for x in c_corrupted]))
-# print("Total errors: ", getErrors(c, c_corrupted))
-# print(f'The decoding can fix up to {pow(2, (len(m) - 3)) - 1} errors')
-# print("Decoded corrupted bit stream: ", fastHadamardDecode(c_corrupted, len(m)))
+    return userChoice
 
-m = textToBitStream(getUserInputText())
-bits_to_bmp(''.join(m), "Originalus")
-p1 = getPrecentages(m)
-c = encodeText(m)
-p2 = getPrecentages(c)
-c_corrupted1 = corruptStream(m, p1)
-c_corrupted2 = corruptStream(c, p2)
-m1 = fastHadamardDecodeText(c_corrupted2)
-bits_to_bmp(''.join([str(x) for x in c_corrupted1]), filename="BeKodavimoDekodavimo")
-bits_to_bmp(''.join(m1), "KoduotasDekoduotas")
+# Ka atlieka: leidzia vartotojui pasirinkti tikimybe bitui
+# Parametrai: -
+# Grazinamas rezultatas: realus skaicius (tarp 0 ir 1)
+def getPercentageChoice():
+    while(True):
+        percent = input("Enter percent per bit: ")
+        try:
+            percent = float(percent)
+            if(0 <= percent <= 1):
+                return percent
+            raise Exception("Incorrect format")
+        except:
+            print("Incorrect format! The percentage has to be between 0 and 1")
+
+# Ka atlieka:
+# Parametrai:
+# Grazinamas rezultatas:
+def getChangeBitStreamChoice():
+    while(True):
+        choice = input("Would you like to change the corrupted bit stream (Y/N)?:").lower()
+        if(choice == 'y'):
+            return True
+        elif(choice == 'n'):
+            return False
+        else:
+            print("Incorrect choice!")
+
+# Ka atlieka:
+# Parametrai:
+# Grazinamas rezultatas:
+def updateBitStream(bitStream):
+    print("Current bit stream: ", ''.join([str(x) for x in bitStream]))
+    while(True):
+        newStream = input("New bit stream:      ")
+        if(len(newStream) == len(bitStream) and isCorrectBitStream(newStream)):
+            return [int(x) for x in newStream]
+        else:
+            print("The lengths don't match!")
+
+def toIntArray(arr):
+    return [int(x) for x in arr]
+
+def toStrArray(arr):
+    return [str(x) for x in arr]
+
+IMAGE_ONE = "Originalus"
+IMAGE_TWO = "BeKodavimoDekodavimo"
+IMAGE_THREE = "KoduotasDekoduotas"
 
 images = [
-    ("Originalus", "Originalus.bmp"),
-    ("Be kodavimo ir dekodavimo", "BeKodavimoDekodavimo.bmp"),
-    ("Koduotas ir dekoduotas", "KoduotasDekoduotas.bmp")
+    ("Originalus", f'{IMAGE_ONE}.bmp'),
+    ("Be kodavimo ir dekodavimo", f'{IMAGE_TWO}.bmp'),
+    ("Koduotas ir dekoduotas",f'{IMAGE_THREE}.bmp')
 ]
 
-for title, filename in images:
-    img = Image.open(filename)
+userChoice = getUserChoice()
 
-    fig = plt.figure(num=title)
-    fig.set_figheight(3)
-    plt.imshow(img)
-    plt.title(title)
-    plt.axis("off")
+if(userChoice == '1'):
+    m = getUserInput()
+    c = encodeBitStream(m)
+else:
+    m = textToBitStream(getUserInputText())
+    c = encodeText(m)
+    print("Orginal bit stream: ", ''.join(m))
 
-plt.show()
+p = getPercentageChoice()
+c_corrupted = corruptStream(c, p)
+m_corrupted = corruptStream(toIntArray(m), p)
+errors = getErrors(c, c_corrupted)
+
+print("Corrupted original bit stream: ", end="")
+highlightErrors(toIntArray(m), m_corrupted)
+print("Encoded bit stream: ", ''.join(toStrArray(c)))
+print("Corrupted encoded bit stream: ", end="")
+highlightErrors(c, c_corrupted)
+
+if(userChoice == '1'):
+    changeCorrupted = getChangeBitStreamChoice()
+    if(changeCorrupted):
+        c_corrupted = updateBitStream(c_corrupted)
+
+if(userChoice == '1'):
+    m1 = decodeBitStream(c_corrupted, len(m))
+else:
+    m1 = decodeText(c_corrupted)
+
+print("Decoded bit stream", m1)
+
+#Paveiksliuku failu ijungimas
+bits_to_bmp(m, IMAGE_ONE)
+bits_to_bmp(toStrArray(m_corrupted), IMAGE_TWO)
+bits_to_bmp(m1, IMAGE_THREE)
+showImages(images)
