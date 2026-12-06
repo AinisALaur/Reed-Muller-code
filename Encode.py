@@ -11,7 +11,7 @@ def encodeBitStream(m):
     rows = n + 1
 
     G = generateMatrix(n)
-    c = onesMatrix(1, cols)[0]
+    c = [0] * cols
 
     for i in range(cols):
         temp = 0

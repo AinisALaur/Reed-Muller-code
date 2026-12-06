@@ -4,18 +4,6 @@ from UserInput import *
 from Decode import *
 from Encode import *
 
-# Ka atlieka: leidzia vartotojui ivesti nauja "sugadinta" bitu seka
-# Parametrai: bitStream - darbartine bitu seka
-# Grazinamas rezultatas: nauja bitu seka
-def updateBitStream(bitStream):
-    print("Current bit stream: ", ''.join(toStrArray(bitStream)))
-    while(True):
-        newStream = input("New bit stream:      ")
-        if(len(newStream) == len(bitStream) and isCorrectBitStream(newStream)):
-            return toIntArray(newStream)
-        else:
-            print("The lengths don't match!")
-
 userChoice = getUserChoice()
 
 if(userChoice == '1'):

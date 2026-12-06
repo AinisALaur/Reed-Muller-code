@@ -1,3 +1,5 @@
+from Helpers import toIntArray, toStrArray
+
 # Ka atlieka: patikrina, ar vartotojo ivestis korektiska
 # Parametrai: m - vartotojo ivestis
 # Grazinamas rezultatas: true arba false reiksme
@@ -31,7 +33,7 @@ def isCorrectText(text):
 # Grazinamas rezultatas: bitu masyvas
 def getUserInputText():
     while(True):
-        text = input("Enter text (use letter only from the english alphabet [A-Z a-z]): ")
+        text = input("Enter text (use letter only from the latin alphabet [A-Z a-z]): ")
         if(isCorrectText(text)):
             break
         else:
@@ -81,3 +83,15 @@ def getChangeBitStreamChoice():
             return False
         else:
             print("Incorrect choice!")
+
+# Ka atlieka: leidzia vartotojui ivesti nauja "sugadinta" bitu seka
+# Parametrai: bitStream - darbartine bitu seka
+# Grazinamas rezultatas: nauja bitu seka
+def updateBitStream(bitStream):
+    print("Current bit stream: ", ''.join(toStrArray(bitStream)))
+    while(True):
+        newStream = input("New bit stream:      ")
+        if(len(newStream) == len(bitStream) and isCorrectBitStream(newStream)):
+            return toIntArray(newStream)
+        else:
+            print("The lengths don't match!")
