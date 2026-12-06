@@ -4,7 +4,6 @@ from Matrix import onesMatrix, generateMatrix
 # Parametrai: m - bitu seka string pavidalu
 # Grazinamas rezultatas: uzkoduotos bitu sekos masyvas 
 def encodeBitStream(m):
-    m = str(m)
     n = len(m) - 1
 
     cols = pow(2, n)
