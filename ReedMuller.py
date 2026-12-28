@@ -13,7 +13,6 @@ if(userChoice == '1'):
     c = encodeBitStream(msg, m)
 else:
     msg = textToBitStream(getUserInputText())
-    print("No padding: ", ''.join(toStrArray(msg)))
     m = getParameterM()
     padding = math.ceil(len(msg) / (m + 1)) * (m + 1) - len(msg)
     msg = addPadding(msg, padding)
@@ -44,6 +43,7 @@ if(userChoice == '1'):
 if(userChoice == '1'):
     msg1 = decodeBitStream(c_corrupted, m + 1)
 else:
+    print(f"Decoded text without encoding and decoding: {bitStreamToText(toStrArray(msg_corrupted))}")
     msg1 = decodeText(c_corrupted, m, padding)
 
 print("Decoded bit stream: ", msg1)
