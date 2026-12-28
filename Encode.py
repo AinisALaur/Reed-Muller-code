@@ -24,7 +24,7 @@ def encodeBitStream(msg, m):
 # Ka atlieka: kiekviena raide pavercia dvejetainiu kodu ir uzkoduoja naudojant encodeBitStream funkcija
 # Parametrai: text - vartotojo ivestas tekstas
 # Grazinamas rezultatas: uzkoduotos bitu sekos masyvas 
-def encodeText(text, m):
+def encode(text, m):
     c = []
     blockSize = m + 1
     for i in range(len(text) // blockSize):

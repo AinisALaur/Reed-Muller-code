@@ -51,12 +51,14 @@ def getUserInputText():
 # Grazinamas rezultatas: naudototojo pasirinkimas
 def getUserChoice():
     print("Select an option:")
-    print("1. Enter a bit stream")
-    print("2. Enter text")
+    options = ["Enter a bit stream", "Enter text", "Enter image file name"]
+
+    for i, option in enumerate(options):
+        print(f"{i + 1}. {option}")
 
     while(True):
         userChoice = input("Input your option: ")
-        if(userChoice == '1' or userChoice == '2'):
+        if(userChoice == '1' or userChoice == '2' or userChoice == '3'):
             break
         else:
             print("That option doesnt exist, try again!")
@@ -102,6 +104,9 @@ def updateBitStream(bitStream):
         else:
             print("The lengths don't match!")
 
+# Ka atlieka: 
+# Parametrai: 
+# Grazinamas rezultatas:
 def getParameterM():
     while(True):
         m = input("Enter parameter m for RM(1, m): ")

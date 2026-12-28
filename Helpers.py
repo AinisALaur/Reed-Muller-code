@@ -1,4 +1,5 @@
 import random
+from PIL import Image
 
 # Ka atlieka: pakeicia masyvo elementu duomenu tipa i int
 # Parametrai: arr - masyvas
@@ -66,5 +67,39 @@ def corruptStream(c, p):
             c_copy[i] = 0 if c_copy[i] == 1 else 1
     return c_copy
 
+#
+#
+#
 def addPadding(msg, padding):
     return list(('0' * padding) + ''.join(msg))
+
+
+#
+#
+#
+def imageToBits(fileName):
+    img = Image.open(fileName).convert("RGB")
+    width, height = img.size
+
+    data = img.tobytes()
+
+    bits = ''.join(format(byte, '08b') for byte in data)
+
+    return bits, width, height
+
+#
+#
+#
+def bitsToImage(bitStream, fileName, width, height):
+    data = bytes(
+        int(bitStream[i:i+8], 2)
+        for i in range(0, len(bitStream), 8)
+    )
+
+    img = Image.frombytes(
+        "RGB",
+        (width, height),
+        data[:width * height * 3]
+    )
+
+    img.save(fileName)

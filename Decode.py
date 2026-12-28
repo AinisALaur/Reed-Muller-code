@@ -38,9 +38,9 @@ def decodeBitStream(c, n):
     return ('1' if w[0][maxIndex] > 0 else '0') + ''.join(res)
 
 # Ka atlieka: suskaido teksto bitu srauta po 2^7 bitus ir dekoduoja su decodeBitStream funkcija
-# Parametrai: corruptedTextBitStream - sugadintas teksto bitu srauto masyvas
+# Parametrai: corruptedTextBitStream - sugadintas teksto bitu srauto masyvas, m - parametras 
 # Grazinamas rezultatas: dekoduotas bitu srautas string formatu
-def decodeText(corruptedTextBitStream, m, padding):
+def decode(corruptedTextBitStream, m, padding):
     blockSize = pow(2, m)
     decodedBitStream = []
     for i in range(len(corruptedTextBitStream) // blockSize):
