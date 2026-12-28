@@ -63,7 +63,7 @@ def corruptStream(c, p):
     c_copy = c.copy()
     for i in range(len(c)):
         x = round(random.random(), 4)
-        if(x <= p):
+        if(x < p):
             c_copy[i] = 0 if c_copy[i] == 1 else 1
     return c_copy
 

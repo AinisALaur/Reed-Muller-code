@@ -1,5 +1,8 @@
 from Matrix import matrixMultiplication, kronecherProduct, getIdentity
 
+# Globalus kintamasis, kuris pernaudoja jau sugeneruotas H(i, m) matricas
+HMatrixes = {}
+
 # Ką atlieka: sudaro H(i, m) matricą
 # Parametrai: matricos H parametrai i ir m
 # Grąžinamas rezultatas: dvimatis masyvas, kuris vaizduoja H(i, m) matricą
@@ -21,8 +24,12 @@ def getH(i, m):
 def decodeBitStream(c, n):
     w = [[-1 if x == 0 else x for x in c]]
     for i in range(n - 1):
-        H = getH(i + 1, n - 1)
-        w = matrixMultiplication(w, H)
+         key = (i + 1, n - 1)
+
+    if key not in HMatrixes:
+        HMatrixes[key] = getH(i + 1, n - 1)
+
+    w = matrixMultiplication(w, HMatrixes[key])
 
     maxIndex = 0
     maxValue = abs(w[0][maxIndex])

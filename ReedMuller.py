@@ -31,7 +31,7 @@ if(userChoice == '1' or userChoice == '2'):
     print(f"{"Orginal bit stream: ":30}", ''.join(msg))
     print(f"parameter m for RM(1, m) is {m}")
     print(f"{"Corrupted original bit stream: ":30}", end="")
-    highlightErrors(toIntArray(msg), msg_corrupted)
+    highlightErrors(toIntArray(msg), msg_corrupted[padding:])
     print(f"{"Encoded bit stream: ":30}", ''.join(toStrArray(c)))
     print(f"{"Corrupted encoded bit stream: ":31}", end="")
     highlightErrors(c, c_corrupted)
@@ -46,9 +46,9 @@ if(userChoice == '1'):
 
 if(userChoice == '2' or userChoice == '3'):
     if(userChoice == '2'):
-        print(f"Decoded text without encoding and decoding: {bitStreamToText(toStrArray(msg_corrupted))}")
+        print(f"Decoded text without encoding and decoding: {bitStreamToText(toStrArray(msg_corrupted[padding:]))}")
     else:
-        bitsToImage(''.join(toStrArray(msg_corrupted)), 
+        bitsToImage(''.join(toStrArray(msg_corrupted[padding:])), 
                     fileName[:-4]+"_withoutEncoding.bmp", width, height)
         
 msg1 = decode(c_corrupted, m, padding)
