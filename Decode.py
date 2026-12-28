@@ -1,10 +1,8 @@
 from Matrix import matrixMultiplication, kronecherProduct, getIdentity
 
-from Helpers import toStrArray
-
-# Ka atlieka: sudaro H(i, m) matrica
+# Ką atlieka: sudaro H(i, m) matricą
 # Parametrai: matricos H parametrai i ir m
-# Grazinamas rezultatas: dvimatis masyvas, kuris vaizduoja H(i, m) matrica
+# Grąžinamas rezultatas: dvimatis masyvas, kuris vaizduoja H(i, m) matricą
 def getH(i, m):
     k = pow(2, m - i)
     l = pow(2, i - 1)
@@ -17,9 +15,9 @@ def getH(i, m):
 
     return kronecherProduct(kronecherProduct(I1, H), I2)
 
-# Ka atlieka: dekoduoja bitu srauta
-# Parametrai: c - bitu srauto masyvas, o n - originalaus bitu srauto ilgis
-# Grazinamas rezultatas: dekoduotas bitu srautas string formatu
+# Ką atlieka: dekoduoja bitų srautą
+# Parametrai: c - bitų srauto masyvas, o n - originalaus bitų srauto ilgis
+# Grąžinamas rezultatas: dekoduotas bitų srautas string formatu
 def decodeBitStream(c, n):
     w = [[-1 if x == 0 else x for x in c]]
     for i in range(n - 1):
@@ -37,9 +35,10 @@ def decodeBitStream(c, n):
     res = list(f'{maxIndex:0{n - 1}b}')[::-1]
     return ('1' if w[0][maxIndex] > 0 else '0') + ''.join(res)
 
-# Ka atlieka: suskaido teksto bitu srauta po 2^7 bitus ir dekoduoja su decodeBitStream funkcija
-# Parametrai: corruptedTextBitStream - sugadintas teksto bitu srauto masyvas, m - parametras 
-# Grazinamas rezultatas: dekoduotas bitu srautas string formatu
+# Ką atlieka: suskaido teksto bitų srautą po 2^(m) bitus ir dekoduoja su decodeBitStream funkcija
+# Parametrai: corruptedTextBitStream - sugadintas teksto bitų srauto masyvas, m - parametras, 
+# padding - kiek buvo pridėtų papildomų 0
+# Grąžinamas rezultatas: dekoduotas bitų srautas string formatu
 def decode(corruptedTextBitStream, m, padding):
     blockSize = pow(2, m)
     decodedBitStream = []

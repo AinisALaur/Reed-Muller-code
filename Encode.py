@@ -1,8 +1,8 @@
 from Matrix import generateMatrix
 
-# Ka atlieka: uzkoduoja duota bitu seka naudodjant generuojancia matrica G
-# Parametrai: m - bitu seka string pavidalu
-# Grazinamas rezultatas: uzkoduotos bitu sekos masyvas 
+# Ką atlieka: užkoduoja duotą bitų seką, naudojant generuojančią matricą G
+# Parametrai: msg - bitų seka string pavidalu, m - parametras m RM(1, m)
+# Grąžinamas rezultatas: užkoduotos bitų sekos masyvas 
 def encodeBitStream(msg, m):
     cols = pow(2, m)
     rows = m + 1
@@ -21,9 +21,9 @@ def encodeBitStream(msg, m):
 
     return c
 
-# Ka atlieka: kiekviena raide pavercia dvejetainiu kodu ir uzkoduoja naudojant encodeBitStream funkcija
-# Parametrai: text - vartotojo ivestas tekstas
-# Grazinamas rezultatas: uzkoduotos bitu sekos masyvas 
+# Ką atlieka: kiekvieną raidę paverčia dvejetainiu kodu ir užkoduoja, naudojant encodeBitStream funkciją
+# Parametrai: text - vartotojo įvestas tekstas, m - parametras m RM(1, m)
+# Grąžinamas rezultatas: užkoduotos bitų sekos masyvas 
 def encode(text, m):
     c = []
     blockSize = m + 1

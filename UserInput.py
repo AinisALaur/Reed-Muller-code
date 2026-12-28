@@ -1,8 +1,9 @@
 from Helpers import toIntArray, toStrArray
+from PIL import Image
 
-# Ka atlieka: patikrina, ar vartotojo ivestis korektiska
-# Parametrai: m - vartotojo ivestis
-# Grazinamas rezultatas: true arba false reiksme
+# Ką atlieka: patikrina, ar vartotojo įvestis korektiška
+# Parametrai: m - vartotojo įvestis
+# Grąžinamas rezultatas: True arba False reikšmė
 def isCorrectBitStream(m):
     if(len(m) <= 2):
         return False
@@ -12,9 +13,9 @@ def isCorrectBitStream(m):
             return False
     return True
 
-# Ka atlieka: gauna vartotojo ivesti bitu vektoriumi
-# Parametrai: nera
-# Grazinamas rezultatas: korektiska vartotojo ivestis
+# Ką atlieka: gauna vartotojo įvestį bitų vektoriumi
+# Parametrai: nėra
+# Grąžinamas rezultatas: korektiška vartotojo įvestis
 def getUserInput():
     while(True):
         msg = input("Enter a bit sequence: ")
@@ -24,6 +25,9 @@ def getUserInput():
             print("Incorrect format, the input should consist of {0, 1} bits and be atleast 3 bits long!")
     return msg
 
+# Ką atlieka: patikrina, ar vartotojo įvestas tekstas yra korektiškas
+# Parametrai: text - vartotojo įvestas tekstas
+# Grąžinamas rezultatas: reikšmė True arba False
 def isCorrectText(text):
     if(len(text) == 0):
         return False
@@ -34,9 +38,9 @@ def isCorrectText(text):
         
     return True            
 
-# Ka atlieka: gauna vartotojo ivesti tekstu, pavercia i bitu seka ir ja suskaido po 8 bitus
-# Parametrai: nera
-# Grazinamas rezultatas: bitu masyvas
+# Ką atlieka: gauna vartotojo įvestį tekstu
+# Parametrai: nėra
+# Grąžinamas rezultatas: vartotojo įvesta tekstinė eilutė
 def getUserInputText():
     while(True):
         text = input("Enter text (use letter only from the latin alphabet [A-Z a-z]): ")
@@ -46,9 +50,9 @@ def getUserInputText():
             print("Invalid format!")
     return text
 
-# Ka atlieka: leidzia vartotojui pasirinkti viena is dvieju programos krypciu, tikrina korektiskuma
-# Parametrai: -
-# Grazinamas rezultatas: naudototojo pasirinkimas
+# Ką atlieka: leidžia vartotojui pasirinkti programos kryptį, tikrina korektiškumą
+# Parametrai: nėra
+# Grąžinamas rezultatas: naudotojo pasirinkimas
 def getUserChoice():
     print("Select an option:")
     options = ["Enter a bit stream", "Enter text", "Enter image file name"]
@@ -65,9 +69,24 @@ def getUserChoice():
 
     return userChoice
 
-# Ka atlieka: leidzia vartotojui pasirinkti tikimybe bitui
-# Parametrai: -
-# Grazinamas rezultatas: realus skaicius (tarp 0 ir 1)
+# Ką atlieka: prašo vartotojo įvesti paveiksliuko failo pavadinimą, kol įvestas failas egzistuoja ir yra paveiksliukas
+# Parametrai: nėra
+# Grąžinamas rezultatas: korektiškas paveiksliuko failo pavadinimas
+def getImageFileName():
+    while(True):
+        fileName = input("Enter image file name: ")
+        try:
+            with Image.open(fileName) as img:
+                img.verify()
+            return fileName
+        except FileNotFoundError:
+            print("Such file doesn't exist, try again!")
+        except:
+            print("The file is not an image, try again!")
+
+# Ką atlieka: leidžia vartotojui pasirinkti tikimybę bitui
+# Parametrai: nėra
+# Grąžinamas rezultatas: realus skaičius (tarp 0 ir 1)
 def getPercentageChoice():
     while(True):
         percent = input("Enter percent per bit: ")
@@ -79,9 +98,9 @@ def getPercentageChoice():
         except:
             print("Incorrect format! The percentage has to be between 0 and 1")
 
-# Ka atlieka:
-# Parametrai:
-# Grazinamas rezultatas:
+# Ką atlieka: prašo vartotojo įvesties, ar jis norėtų pakeisti esamą bitų srautą
+# Parametrai: nėra
+# Grąžinamas rezultatas: reikšmė True arba False
 def getChangeBitStreamChoice():
     while(True):
         choice = input("Would you like to change the corrupted bit stream (Y/N)?:").lower()
@@ -92,9 +111,9 @@ def getChangeBitStreamChoice():
         else:
             print("Incorrect choice!")
 
-# Ka atlieka: leidzia vartotojui ivesti nauja "sugadinta" bitu seka
-# Parametrai: bitStream - darbartine bitu seka
-# Grazinamas rezultatas: nauja bitu seka
+# Ką atlieka: leidžia vartotojui įvesti naują "sugadintą" bitų seką
+# Parametrai: bitStream - dabartinė bitų seka
+# Grąžinamas rezultatas: nauja bitų seka
 def updateBitStream(bitStream):
     print("Current bit stream: ", ''.join(toStrArray(bitStream)))
     while(True):
@@ -104,9 +123,9 @@ def updateBitStream(bitStream):
         else:
             print("The lengths don't match!")
 
-# Ka atlieka: 
-# Parametrai: 
-# Grazinamas rezultatas:
+# Ką atlieka: prašo vartotojo įvesties parametrui m RM(1, m)
+# Parametrai: nėra
+# Grąžinamas rezultatas: korektiškas parametras m
 def getParameterM():
     while(True):
         m = input("Enter parameter m for RM(1, m): ")

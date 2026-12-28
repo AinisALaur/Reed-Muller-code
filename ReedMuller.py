@@ -9,23 +9,19 @@ userChoice = getUserChoice()
 if(userChoice == '1'):
     msg = getUserInput()
     m = len(msg) - 1
-    c = encodeBitStream(msg, m)
-
-elif(userChoice == '2'):
-    msg = textToBitStream(getUserInputText())
-    m = getParameterM()
-    padding = math.ceil(len(msg) / (m + 1)) * (m + 1) - len(msg)
-    msg = addPadding(msg, padding)
-    c = encode(msg, m)
+    padding = 0
 
 else:
-    fileName = input("Enter image file name: ")
+    if(userChoice == '2'):
+        msg = textToBitStream(getUserInputText())
+    else:
+        fileName = getImageFileName()
+        msg, width, height = imageToBits(fileName)
     m = getParameterM()
-    msg, width, height = imageToBits(fileName)
     padding = math.ceil(len(msg) / (m + 1)) * (m + 1) - len(msg)
     msg = addPadding(msg, padding)
-    c = encode(msg, m)
-
+     
+c = encode(msg, m)
 p = getPercentageChoice()
 c_corrupted = corruptStream(c, p)
 msg_corrupted = corruptStream(toIntArray(msg), p)
@@ -48,16 +44,14 @@ if(userChoice == '1'):
         print(f"{"Updated corrupted encoded bit stream: ":31}", end="")
         highlightErrors(c, c_corrupted)
 
-if(userChoice == '1'):
-    msg1 = decodeBitStream(c_corrupted, m + 1)
-else:
+if(userChoice == '2' or userChoice == '3'):
     if(userChoice == '2'):
         print(f"Decoded text without encoding and decoding: {bitStreamToText(toStrArray(msg_corrupted))}")
     else:
         bitsToImage(''.join(toStrArray(msg_corrupted)), 
                     fileName[:-4]+"_withoutEncoding.bmp", width, height)
-    msg1 = decode(c_corrupted, m, padding)
-
+        
+msg1 = decode(c_corrupted, m, padding)
 if(userChoice == '1' or userChoice == '2'):
     print("Decoded bit stream: ", msg1)
 

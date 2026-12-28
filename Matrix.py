@@ -1,27 +1,27 @@
 from Helpers import toIntArray
 
-# Ka atlieka: sukuria dvimati n x m masyva sudaryta is nuliu
-# Parametrai: n - eiluciu skaicius, m - stulpeliu skaicius
-# Grazinamas rezultatas: dvimatis n x m masyvas sudarytas is nuliu
+# Ką atlieka: sukuria dvimatį n x m masyvą, sudarytą iš nulių
+# Parametrai: n - eilučių skaičius, m - stulpelių skaičius
+# Grąžinamas rezultatas: dvimatis n x m masyvas, sudarytas iš nulių
 def zerosMatrix(n, m):
     res = []
     for _ in range(n):
         res.append([0 for _ in range(m)])
     return res
 
-# Ka atlieka: sukuria dvimati n x m masyva sudaryta is vienetu
-# Parametrai: n - eiluciu skaicius, m - stulpeliu skaicius
-# Grazinamas rezultatas: dvimatis n x m masyvas sudarytas is vienetu
+# Ką atlieka: sukuria dvimatį n x m masyvą, sudarytą iš vienetų
+# Parametrai: n - eilučių skaičius, m - stulpelių skaičius
+# Grąžinamas rezultatas: dvimatis n x m masyvas, sudarytas iš vienetų
 def onesMatrix(n, m):
     res = []
     for _ in range(n):
         res.append([1 for _ in range(m)])
     return res
 
-# Ka atlieka: uzpildo matricos m, i-taja eilute su masyvo data duomenimis pradedant nuo start eilutes
-# Parametrai: m - matrica, i - eilutes nr.,
-# data - masyvas, kurio duomenis pildysime i m matrica, start - pradines eilutes indeksas
-# Grazinamas rezultatas: void
+# Ką atlieka: užpildo matricos m i-tąją eilutę su masyvo data duomenimis, pradedant nuo start eilutės
+# Parametrai: m - matrica, i - eilutės nr.,
+# data - masyvas, kurio duomenis pildysime į m matricą, start - pradinės eilutės indeksas
+# Grąžinamas rezultatas: void
 def fillRow(m, i, data, start = 0):
     if(i >= len(m) or i < 0):
         raise Exception("Such row doesn't exist.")
@@ -34,10 +34,10 @@ def fillRow(m, i, data, start = 0):
         m[i][x + start] = data[x]
 
 
-# Ka atlieka: uzpildo matricos m, i-taji stulpeli su masyvo data duomenimis pradedant nuo start stulpelio
+# Ką atlieka: užpildo matricos m i-tąjį stulpelį su masyvo data duomenimis, pradedant nuo start stulpelio
 # Parametrai: m - matrica, i - stulpelio nr.,
-# data - masyvas, kurio duomenis pildysime i m matrica, start - pradinio stulpelio indeksas
-# Grazinamas rezultatas: void
+# data - masyvas, kurio duomenis pildysime į m matricą, start - pradinio stulpelio indeksas
+# Grąžinamas rezultatas: void
 def fillCol(m, i, data, start = 0):
     if(i >= len(m[0]) or i < 0):
         raise Exception("Such row doesn't exist.")
@@ -49,9 +49,9 @@ def fillCol(m, i, data, start = 0):
     for x in range(n):
         m[x + start][i] = data[x]
 
-# Ka atlieka: sudaro generuojancia matrica G
-# Parametrai: m - naturalus skaicius (> 0), antras generuojancios matricos G(1, m) argumentas
-# Grazinamas rezultatas: dvimatis matrica G atvaizduojantis masyvas
+# Ką atlieka: sudaro generuojančią matricą G
+# Parametrai: m - natūralus skaičius (> 0), antras generuojančios matricos G(1, m) argumentas
+# Grąžinamas rezultatas: dvimatis matricą G atvaizduojantis masyvas
 def generateMatrix(m):
     n = pow(2, m)
     G = zerosMatrix(m + 1, n)
@@ -65,9 +65,9 @@ def generateMatrix(m):
 
     return G
 
-# Ka atlieka: sukuria vienetine matrica dydzio n
-# Parametrai: n - naturalus skaicius, kuris nurodo kvadratines matricos dydi
-# Grazinamas rezultatas: n x n vienetine matrica
+# Ką atlieka: sukuria vienetinę matricą dydžio n
+# Parametrai: n - natūralus skaičius, kuris nurodo kvadratinės matricos dydį
+# Grąžinamas rezultatas: n x n vienetinė matrica
 def getIdentity(n):
     if(n == 0):
         return [[1]]
@@ -83,9 +83,9 @@ def getIdentity(n):
         m.append(temp)
     return m
 
-# Ka atlieka: saudaugina dvi matricas
+# Ką atlieka: sudaugina dvi matricas
 # Parametrai: m1 - dvimatis masyvas, m2 - dvimatis masyvas
-# Grazinamas rezultatas: dvimatis masyvas, kurio reiksme yra m1 ir m2 matricu sandauga
+# Grąžinamas rezultatas: dvimatis masyvas, kurio reikšmė yra m1 ir m2 matricų sandauga
 def matrixMultiplication(m1, m2):
     m = []
     for i in range(len(m1)):
@@ -98,10 +98,10 @@ def matrixMultiplication(m1, m2):
         m.append(temp)
     return m
 
-# Ka atlieka: gauna dvieju matricu Kronekerio sandauga
-# Parametrai: m1 - dvimatis skaiciu masyvas, m2 - dvimatis skaiciu masyvas
-# Grazinamas rezultatas: dvimatis n x m masyvas, kur n - matricu eiluciu skaiciaus sandauga,
-# o m - matricu stulpeliu skaiciu sandauga
+# Ką atlieka: gauna dviejų matricų Kronekerio sandaugą
+# Parametrai: m1 - dvimatis skaičių masyvas, m2 - dvimatis skaičių masyvas
+# Grąžinamas rezultatas: dvimatis n x m masyvas, kur n - matricų eilučių skaičių sandauga,
+# o m - matricų stulpelių skaičių sandauga
 def kronecherProduct(m1, m2):
     n1 = len(m1)
     n2 = len(m2)
