@@ -18,7 +18,7 @@ def toStrArray(arr):
 def bitStreamToText(bitStream):
     blockSize = 8
     decodedText = ""
-    for i in range(int(len(bitStream) / blockSize)):
+    for i in range(len(bitStream) // blockSize):
         block = ''.join(bitStream[blockSize * i: blockSize * (i + 1)])
         decodedText += chr(int(block, 2))
     return decodedText
@@ -65,3 +65,6 @@ def corruptStream(c, p):
         if(x <= p):
             c_copy[i] = 0 if c_copy[i] == 1 else 1
     return c_copy
+
+def addPadding(msg, padding):
+    return list(('0' * padding) + ''.join(msg))

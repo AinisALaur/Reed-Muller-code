@@ -1,26 +1,34 @@
 from Helpers import *
-from ImageGenerator import *
+# from ImageGenerator import *
 from UserInput import *
 from Decode import *
 from Encode import *
+import math
 
 userChoice = getUserChoice()
 
 if(userChoice == '1'):
-    m = getUserInput()
-    c = encodeBitStream(m)
+    msg = getUserInput()
+    m = len(msg) - 1
+    c = encodeBitStream(msg, m)
 else:
-    m = textToBitStream(getUserInputText())
-    c = encodeText(m)
+    msg = textToBitStream(getUserInputText())
+    print("No padding: ", ''.join(toStrArray(msg)))
+    m = getParameterM()
+    padding = math.ceil(len(msg) / (m + 1)) * (m + 1) - len(msg)
+    msg = addPadding(msg, padding)
+    c = encodeText(msg, m)
 
+n = len(msg)
 p = getPercentageChoice()
 c_corrupted = corruptStream(c, p)
-m_corrupted = corruptStream(toIntArray(m), p)
+msg_corrupted = corruptStream(toIntArray(msg), p)
 errors = getErrors(c, c_corrupted)
 
-print(f"{"Orginal bit stream: ":30}", ''.join(m))
+print(f"{"Orginal bit stream: ":30}", ''.join(msg))
+print(f"parameter m for RM(1, m) is {m}")
 print(f"{"Corrupted original bit stream: ":30}", end="")
-highlightErrors(toIntArray(m), m_corrupted)
+highlightErrors(toIntArray(msg), msg_corrupted)
 print(f"{"Encoded bit stream: ":30}", ''.join(toStrArray(c)))
 print(f"{"Corrupted encoded bit stream: ":31}", end="")
 highlightErrors(c, c_corrupted)
@@ -34,16 +42,11 @@ if(userChoice == '1'):
         highlightErrors(c, c_corrupted)
 
 if(userChoice == '1'):
-    m1 = decodeBitStream(c_corrupted, len(m))
+    msg1 = decodeBitStream(c_corrupted, m + 1)
 else:
-    m1 = decodeText(c_corrupted)
+    msg1 = decodeText(c_corrupted, m, padding)
 
-print("Decoded bit stream: ", m1)
+print("Decoded bit stream: ", msg1)
 
 if(userChoice == '2'):
-    print("Decoded text: ", bitStreamToText(m1))
-
-bits_to_bmp(m, IMAGE_ONE)
-bits_to_bmp(toStrArray(m_corrupted), IMAGE_TWO)
-bits_to_bmp(m1, IMAGE_THREE)
-showImages(images)
+    print("Decoded text: ", bitStreamToText(msg1))

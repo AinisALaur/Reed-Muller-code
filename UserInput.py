@@ -4,6 +4,9 @@ from Helpers import toIntArray, toStrArray
 # Parametrai: m - vartotojo ivestis
 # Grazinamas rezultatas: true arba false reiksme
 def isCorrectBitStream(m):
+    if(len(m) <= 2):
+        return False
+
     for i in m:
         if(i != '0' and i != '1'):
             return False
@@ -14,14 +17,17 @@ def isCorrectBitStream(m):
 # Grazinamas rezultatas: korektiska vartotojo ivestis
 def getUserInput():
     while(True):
-        m = input("Enter a bit sequence: ")
-        if(isCorrectBitStream(m)):
+        msg = input("Enter a bit sequence: ")
+        if(isCorrectBitStream(msg)):
             break
         else:
-            print("Incorrect format, the input should consist of {0, 1} bits!")
-    return m
+            print("Incorrect format, the input should consist of {0, 1} bits and be atleast 3 bits long!")
+    return msg
 
 def isCorrectText(text):
+    if(len(text) == 0):
+        return False
+
     for letter in text:
         if not((letter >= 'A' and letter <= 'Z') or (letter >= 'a' and letter <= 'z') or (letter == ' ')):
             return False
@@ -95,3 +101,14 @@ def updateBitStream(bitStream):
             return toIntArray(newStream)
         else:
             print("The lengths don't match!")
+
+def getParameterM():
+    while(True):
+        m = input("Enter parameter m for RM(1, m): ")
+        try:
+            m = int(m)
+            if(m >= 2):
+                return m
+            raise Exception("parameter m has to be larger >= 2")
+        except:
+            print("Incorrect format! The parameter m has to be an integer")
