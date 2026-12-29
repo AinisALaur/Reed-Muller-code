@@ -21,7 +21,7 @@ for i in range(2, 15):
     # Toliau reikia atsikomentuoti algoritmo dalį, kurios laiką norime pamatuoti
     # 1. Jeigu norime pamatuoti, kiek laiko trunka kodavimas ir dekovadimas:
     start = time.time()
-    c = encodeBitStream(bitStream)
+    c = encodeBitStream(bitStream, len(bitStream) - 1)
     m = decodeBitStream(c, len(bitStream))
     end = time.time()
 
