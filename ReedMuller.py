@@ -28,7 +28,7 @@ msg_corrupted = corruptStream(toIntArray(msg), p)
 errors = getErrors(c, c_corrupted)
 
 if(userChoice == '1' or userChoice == '2'):
-    print(f"{"Orginal bit stream: ":30}", ''.join(msg))
+    print(f"{"Orginal bit stream: ":30}", ''.join(msg)[padding:])
     print(f"parameter m for RM(1, m) is {m}")
     print(f"{"Corrupted original bit stream: ":30}", end="")
     highlightErrors(toIntArray(msg), msg_corrupted[padding:])
