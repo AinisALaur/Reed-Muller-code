@@ -31,7 +31,7 @@ if(userChoice == '1' or userChoice == '2'):
     print(f"{"Orginal bit stream: ":30}", ''.join(msg)[padding:])
     print(f"parameter m for RM(1, m) is {m}")
     print(f"{"Corrupted original bit stream: ":30}", end="")
-    highlightErrors(toIntArray(msg), msg_corrupted[padding:])
+    highlightErrors(toIntArray(msg)[padding:], msg_corrupted[padding:])
     print(f"{"Encoded bit stream: ":30}", ''.join(toStrArray(c)))
     print(f"{"Corrupted encoded bit stream: ":31}", end="")
     highlightErrors(c, c_corrupted)
