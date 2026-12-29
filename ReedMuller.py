@@ -60,3 +60,5 @@ if(userChoice == '2'):
 
 if(userChoice == '3'):
     bitsToImage(msg1, fileName[:-4]+"_Decoded.bmp", width, height)
+
+_ = input("Press enter to exit the program")
